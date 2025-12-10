@@ -3,11 +3,11 @@ import dedent from "dedent";
 export default {
   SUGGSTIONS: ['Create ToDo App in React', 'Create Budget Track App', 'Create Gym Managment Portal Dashboard', 'Create Quizz App On History', 'Create Login Signup Screen'],
   HERO_HEADING: 'What do you want to build?',
-  HERO_DESC: 'Prompt, run, edit, and deploy full-stack web apps.',
-  INPUT_PLACEHOLDER: 'What you want to build?',
-  SIGNIN_HEADING: 'Continue With Bolt.New 2.0',
-  SIGNIN_SUBHEADING: 'To use Bolt you must log into an existing account or create one.',
-  SIGNIn_AGREEMENT_TEXT: 'By using Bolt, you agree to the collection of usage data for analytics.',
+  HERO_DESC: 'Let your imagination build your next AI startup idea',
+  INPUT_PLACEHOLDER: 'Who AI agent do you want to build?',
+  SIGNIN_HEADING: 'Continue With Pybuild',
+  SIGNIN_SUBHEADING: 'To use Pybuild you must log into an existing account or create one.',
+  SIGNIn_AGREEMENT_TEXT: 'By using Pybuild, you agree to the collection of usage data for analytics.',
 
 
   DEFAULT_FILE: {
@@ -72,7 +72,7 @@ export default config;
     "react-chartjs-2": "^5.3.0",
     "chart.js": "^4.4.7",
   },
-  PRICING_DESC:'Start with a free account to speed up your workflow on public projects or boost your entire team with instantly-opening production environments.',
+  PRICING_DESC:'Build your website for free and claim your account later',
   PRICING_OPTIONS:[
     {
       name:'Basic',
@@ -96,7 +96,7 @@ export default config;
       price:19.99
     },
     {
-      name:'Unlimted (License)',
+      name:'Unlimted',
       tokens:'Unmited',
       value:999999999,
       desc:'Designed for professionals who need to use Bolt a few times per week.',

@@ -1,20 +1,15 @@
 'use client';
-import { HelpCircle, LogOut, Settings, Wallet } from 'lucide-react';
-import React from 'react';
+import { LogOut, Wallet } from 'lucide-react';
+import React, { useContext } from 'react';
 import { Button } from '../ui/button';
 import { useRouter } from 'next/navigation';
+import { UserDetailContext } from '@/context/UserDetailContext';
 
 function SideBarFooter() {
   const router = useRouter();
+  const { setUserDetail } = useContext(UserDetailContext);
+
   const options = [
-    {
-      name: 'Settings',
-      icon: Settings,
-    },
-    {
-      name: 'Help Center',
-      icon: HelpCircle,
-    },
     {
       name: 'My Subscription',
       icon: Wallet,
@@ -23,28 +18,40 @@ function SideBarFooter() {
     {
       name: 'Sign Out',
       icon: LogOut,
+      action: 'logout',
     },
   ];
-const onOptionClick = (option) => {
-  console.log(option);
-  if (option?.path) {
-    router.push(option.path);
-  } else {
-    console.warn('Invalid option clicked:', option); // Optional: Log for debugging
-    // Or redirect to a default path, e.g., router.push('/');
-  }
-};
+
+  const onOptionClick = (option) => {
+    if (option?.path) {
+      router.push(option.path);
+      return;
+    }
+
+    if (option?.action === 'logout') {
+      // Remove the stored user
+      localStorage.removeItem('user');
+
+      // Clear user detail from context
+      setUserDetail(null);
+
+      // Redirect to login page
+      router.push('/');
+
+      return;
+    }
+  };
 
   return (
-    <div className="p-2 mb-10">
+    <div className="bg-white border-[#dededf] dark:border-[#565658c7] dark:bg-[#323235] p-2 border-t border-b">
       {options.map((option, index) => (
         <Button
           onClick={() => onOptionClick(option)}
           key={index}
           variant="ghost"
-          className="w-full flex justify-start my-3"
+          className="w-full flex justify-start my-2 hover:bg-[#f4f3ee] dark:hover:bg-[#36363ac7] py-5 px-2"
         >
-          <option.icon />
+          <option.icon className="mr-2" />
           {option.name}
         </Button>
       ))}

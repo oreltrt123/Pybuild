@@ -11,7 +11,8 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import AppSideBar from '@/components/custom/AppSideBar';
 import { PayPalScriptProvider } from '@paypal/react-paypal-js';
 import { ActionContext } from '@/context/ActionContext';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
+import axios from 'axios';
 
 function Provider({ children }) {
   const [messages, setMessages] = useState();
@@ -19,6 +20,7 @@ function Provider({ children }) {
   const [action, setAction] = useState();
   const router = useRouter();
   const convex = useConvex();
+  const pathname = usePathname();
 
   useEffect(() => {
     IsAuthenticated();
@@ -27,17 +29,30 @@ function Provider({ children }) {
   const IsAuthenticated = async () => {
     if (typeof window !== undefined) {
       const user = JSON.parse(localStorage.getItem('user'));
-      if(!user) {
-        router.push('/')
-        return
+      if (!user) {
+        router.push('/');
+        return;
       }
-      // Fetch user from the database
+
+      // GitHub Login
+      if (user.githubToken) {
+        const githubUser = await axios.get('https://api.github.com/user', {
+          headers: { Authorization: `token ${user.githubToken}` }
+        });
+        setUserDetail(githubUser.data);
+        return;
+      }
+
+      // Google or regular login
       const result = await convex.query(api.users.GetUser, {
         email: user?.email,
       });
       setUserDetail(result);
     }
   };
+
+  // Remove <Header /> on /workspace/[id]
+  const hideHeader = pathname?.startsWith('/workspace/');
 
   return (
     <div>
@@ -49,17 +64,17 @@ function Provider({ children }) {
         >
           <UserDetailContext.Provider value={{ userDetail, setUserDetail }}>
             <MessagesContext.Provider value={{ messages, setMessages }}>
-              <ActionContext.Provider value={{action, setAction}}>
+              <ActionContext.Provider value={{ action, setAction }}>
                 <NextThemesProvider
                   attribute="class"
-                  defaultTheme="dark"
+                  defaultTheme="light"
                   enableSystem
                   disableTransitionOnChange
                 >
                   <SidebarProvider defaultOpen={false}>
                     <AppSideBar />
                     <main className="w-full">
-                      <Header />
+                      {!hideHeader && <Header />}
                       {children}
                     </main>
                   </SidebarProvider>

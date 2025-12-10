@@ -11,7 +11,22 @@ export default defineSchema({
   }),
   workspace: defineTable({
     messages: v.any(), // JSON OBJECT
-    fileData: v.optional(v.any()),
+    fileData: v.optional(
+      v.record(
+        v.string(),
+        v.union(
+          // Legacy: plain string
+          v.string(),
+          // Legacy: {code: string}
+          v.object({ code: v.string() }),
+          // New structured: {content: string, locked: boolean?}
+          v.object({
+            content: v.string(),
+            locked: v.optional(v.boolean()),
+          })
+        )
+      )
+    ),
     user: v.id('users'),
   }),
 });

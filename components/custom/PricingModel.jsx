@@ -30,13 +30,13 @@ function PricingModel() {
     <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 ">
       {Lookup.PRICING_OPTIONS.map((pricing, index) => (
         <div
-          className="flex flex-col gap-6 border rounded-xl p-10 justify-between"
+          className="flex flex-col gap-1 border rounded-xl p-6 justify-between bg-white dark:bg-[#2c2c30] dark:border-[#4a4a4e] dark:hover:border-[#5f5f63]"
           key={index}
         >
           <h2 className="font-bold text-4xl">{pricing.name}</h2>
           <h2 className="font-medium text-lg">{pricing.tokens} Tokens</h2>
-          <p className="text-gray-400">{pricing.desc}</p>
-          <h2 className="font-bold text-4xl text-center mt-6">
+          <p className="text-black/80 dark:text-white/80">{pricing.desc}</p>
+          <h2 className="text-4xl text-center mt-6 bg-[#f4f3ee] dark:bg-[#4e4e4e] dark:border-[#4a4a4e] py-1 rounded-t-md">
             {pricing.price}$
           </h2>
           {/* <Button>Upgrade to {pricing.name}</Button>
@@ -49,19 +49,22 @@ function PricingModel() {
               }}
             >
               <PayPalButtons
-                style={{ layout: 'horizontal' }}
+                style={{ layout: 'horizontal', tagline: false }}
                 disabled={!userDetail}
                 onCancel={() => console.log('payment cancel')}
                 onClick={() => {
                   setSelectedOption(pricing);
                   console.log(pricing);
                 }}
-                onApprove={() => {
+                onApprove={(data, actions) => {
                   setSelectedOption(pricing);
                   console.log(pricing);
                   let pric = pricing;
                   let usr = userDetail;
-                  onPaymentSuccess(pric, usr);
+                  return actions.order.capture().then((details) => {
+                    console.log('Payment captured:', details);
+                    onPaymentSuccess(pric, usr);
+                  });
                 }}
                 createOrder={(data, actions) => {
                   return actions.order.create({

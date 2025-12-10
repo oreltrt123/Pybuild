@@ -21,7 +21,17 @@ import { UserDetailContext } from '@/context/UserDetailContext';
 import { toast } from 'sonner';
 import SandpackPreviewClient from './SandpackPreviewClient';
 import { ActionContext } from '@/context/ActionContext';
+import { useTheme } from 'next-themes';
 import "@/styles/loaders/loader.css"
+import { TextShimmer } from '../ui/text-shimmer';
+import FeatureShowcase from '@/components/loading/FeatureShowcase';
+import FeatureShowcaseDark from '../loading/FeatureShowcaseDark';
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs"
+
 function CodeView() {
   const { id } = useParams();
   const [activeTab, setActiveTab] = useState('code');
@@ -31,6 +41,16 @@ function CodeView() {
   const { userDetail, setUserDetail } = useContext(UserDetailContext);
   const { action, setAction } = useContext(ActionContext);
   const [currentMessage, setCurrentMessage] = useState("Generating your files...");
+  const [mounted, setMounted] = useState(false);
+  const { resolvedTheme } = useTheme();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const sandpackTheme = mounted 
+    ? (resolvedTheme === 'dark' ? 'dark' : 'light')
+    : 'light';
 
   const messagesList = [
     "Generating your files...",
@@ -90,7 +110,6 @@ function CodeView() {
       toast("You don't have enough token to generate code");
       return;
     }
-    // return;
     setLoading(true);
     const PROMPT = JSON.stringify(messages) + ' ' + Prompt.CODE_GEN_PROMPT;
     console.log({ PROMPT });
@@ -117,60 +136,58 @@ function CodeView() {
   };
 
   return (
-    <div className="relative rounded-md">
-      <div className="bg-[#ffffff] w-full p-2 rounded-md rounded-b-none border border-b-0">
-        <div className="flex items-center flex-wrap shrink-0 border bg-white p-1 w-[140px] gap-3 justify-center rounded-full">
-          <h2
-            onClick={() => setActiveTab('code')}
-            className={`text-sm cursor-pointer ${activeTab == 'code' && 'text-blue-500 bg-blue-500 bg-opacity-25 p-1 px-2  rounded-full'} `}
-          >
-            Code
-          </h2>
-          <h2
-            onClick={() => setActiveTab('preview')}
-            className={`text-sm cursor-pointer ${activeTab == 'preview' && 'text-blue-500 bg-blue-500 bg-opacity-25 p-1 px-2  rounded-full'} `}
-          >
-            Preview
-          </h2>
-        </div>
+    <div className="relative rounded-md z-50 h-full flex flex-col">
+
+      <div className="bg-white dark:bg-[#151515] w-full p-2 rounded-md rounded-b-none border border-b-0">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="flex items-center flex-wrap shrink-0 bg-[#ecececc9] dark:bg-[#292828] p-1 w-[140px] gap-3 justify-center rounded-full mx-auto">
+            <TabsTrigger
+              value="code"
+              className="text-sm dark:text-[#ecececc9] text-[#151515] rounded-full data-[state=active]:bg-[#c1603c3f] data-[state=active]:bg-opacity-25 p-1 px-2"
+            >
+              Code
+            </TabsTrigger>
+            <TabsTrigger
+              value="preview"
+              className="text-sm dark:text-[#ecececc9] text-[#151515] rounded-full data-[state=active]:bg-[#c1603c3f] data-[state=active]:bg-opacity-25 p-1 px-2"
+            >
+              Preview
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
-      <SandpackProvider
-        files={files}
-        template="react"
-        theme={'light'}
-        customSetup={{
-          dependencies: {
-            ...Lookup.DEPENDANCY,
-          },
-        }}
-        className='border-0'
-        options={{ externalResources: ['https://cdn.tailwindcss.com'] }}
-      >
-        <SandpackLayout>
-          {activeTab == 'code' ? (
-            <>
-              <SandpackFileExplorer style={{ height: '80vh' }} />
-              <SandpackCodeEditor style={{ height: '80vh' }} />
-            </>
-          ) : (
-            <>
-              <SandpackPreviewClient />
-            </>
-          )}
-        </SandpackLayout>
-      </SandpackProvider>
+
+      <div className="flex-1 h-full">
+        <SandpackProvider
+          files={files}
+          template="react"
+          theme={sandpackTheme}
+          customSetup={{
+            dependencies: {
+              ...Lookup.DEPENDANCY,
+            },
+          }}
+          className="border-0 rounded-none h-full"
+          options={{ externalResources: ['https://cdn.tailwindcss.com'] }}
+        >
+          <SandpackLayout className="h-full">
+            {activeTab == 'code' ? (
+              <>
+                <SandpackFileExplorer style={{ height: 'calc(100vh - 60px)' }} />
+                <SandpackCodeEditor style={{ height: 'calc(100vh - 60px)' }} />
+              </>
+            ) : (
+              <>
+                <SandpackPreviewClient />
+              </>
+            )} 
+          </SandpackLayout>
+        </SandpackProvider>
+      </div>
 
       {loading && (
-        <div className="p-10 bg-white rounded-md absolute top-0 w-full h-full flex justify-center items-center">
-          <h2 className='text-lg'>{currentMessage}</h2>
-          <div className="loader-con">
-            <div style={{ "--i": 0 }} className="pfile"></div>
-            <div style={{ "--i": 1 }} className="pfile"></div>
-            <div className="pfile" style={{ "--i": 2 }}></div>
-            <div className="pfile" style={{ "--i": 3 }}></div>
-            <div className="pfile" style={{ "--i": 4 }}></div>
-            <div className="pfile" style={{ "--i": 5 }}></div>
-          </div>
+        <div className="p-10 bg-white dark:bg-[#151515] rounded-md absolute top-0 w-full h-full flex justify-center items-center border border-[#383838]">
+          {mounted ? (resolvedTheme === 'dark' ? <FeatureShowcaseDark /> : <FeatureShowcase />) : <FeatureShowcase />}
         </div>
       )}
     </div>
