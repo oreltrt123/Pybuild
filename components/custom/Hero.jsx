@@ -77,7 +77,7 @@ const getBackgroundImage = () => {
     >
       <div className="flex flex-col items-center mt-40 xl:mt-42 gap-2 max-w-4xl mx-auto w-full px-4">
         <h1 className="flex flex-wrap items-center gap-2 text-codinit-elements-textPrimary justify-center font-display font-bold text-5xl tracking-tight">
-          <span className="text-codinit-elements-textPrimary">Prompt </span>
+          <span className="text-codinit-elements-textPrimary">Improve </span>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="135"

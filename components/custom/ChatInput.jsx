@@ -195,7 +195,7 @@ function ChatInput({
           rows={1}
         />
         <button
-          className="bg-[#c15f3c] dark:bg-[#3d3d3d] text-white gap-1 px-3 py-1 rounded-2xl cursor-pointer text-sm
+          className="bg-[#c15f3c] dark:bg-[#c1603cdc] text-white gap-1 px-3 py-1 rounded-2xl cursor-pointer text-sm
           absolute top-3 right-3 flex items-center justify-center"
           onClick={handleSend}
         >

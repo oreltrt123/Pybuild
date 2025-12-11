@@ -1,4 +1,3 @@
-// components/custom/ChatView.jsx
 "use client"
 import { MessagesContext } from "@/context/MessagesContext"
 import { UserDetailContext } from "@/context/UserDetailContext"
@@ -99,10 +98,13 @@ function ChatView() {
         model: selectedModel,
       })
       console.log("[v0] Received AI response")
+
       const aiResp = {
         role: "ai",
         content: result.data.result,
+        filePlan: result.data.filePlan || null, // Add file plan data
       }
+
       setMessages((prev) => [...prev, aiResp])
       await UpdateMessages({
         messages: [...messages, aiResp],

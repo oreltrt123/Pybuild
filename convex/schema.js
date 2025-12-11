@@ -1,3 +1,4 @@
+// File: convex/schema.js
 import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
@@ -23,6 +24,10 @@ export default defineSchema({
           v.object({
             content: v.string(),
             locked: v.optional(v.boolean()),
+          }),
+          // Folder marker
+          v.object({
+            type: v.literal('folder'),
           })
         )
       )
